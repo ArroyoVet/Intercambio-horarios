@@ -1,7 +1,7 @@
 # Intercambio de regalos
 
 Web para que el grupo elija el mejor horario para el intercambio de regalos de fin de año
-(del 22 de diciembre de 2026 al 5 de enero de 2027, de 12 pm a 12 am).
+(del 22 de diciembre de 2026 al 5 de enero de 2027, de 1 pm a 12 am).
 
 - Acceso con Google; cada persona solo puede cambiar sus propios datos.
 - Mapa de coincidencias por niveles y lista de los mejores momentos.

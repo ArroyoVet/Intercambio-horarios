@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 
 export const ADMIN = 'gersonarroyo8@gmail.com';
-export const HOURS = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+export const HOURS = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 
 export const DIAS = [];
 for (let t = Date.UTC(2026, 11, 22); t <= Date.UTC(2027, 0, 5); t += 864e5)
@@ -21,7 +21,7 @@ export const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 // Un solo ciclo aleatorio: nadie se regala a sí mismo.
 export function sortear(ids, rand = Math.random) {
-  if (ids.length < 3) throw new Error('Se necesitan al menos 3 personas para el sorteo');
+  if (ids.length < 3) throw new Error('Se necesitan al menos 3 patas para el sorteo');
   const a = [...ids];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -33,7 +33,7 @@ export function sortear(ids, rand = Math.random) {
 export function limpiarDatos(body) {
   const nombre = clean(body.nombre, 30);
   const slots = [...new Set(Array.isArray(body.slots) ? body.slots : [])].filter(s => SLOTS.has(s));
-  const deseos = (Array.isArray(body.deseos) ? body.deseos : []).slice(0, 3).map(d => clean(d, 80)).filter(Boolean);
+  const deseos = (Array.isArray(body.deseos) ? body.deseos : []).slice(0, 5).map(d => clean(d, 80)).filter(Boolean);
   const m = body.monto === null || body.monto === '' || body.monto === undefined ? null : Math.round(Number(body.monto));
   const monto = Number.isFinite(m) && m >= 1 && m <= 2000 ? m : null;
   return { nombre, slots, deseos, monto };

@@ -1,6 +1,10 @@
 'use strict';
 
-const HOURS = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+const HOURS = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+const ROWS = [
+  { t: 'Tarde', r: '1 a 7 pm', h: [13, 14, 15, 16, 17, 18] },
+  { t: 'Noche', r: '7 a 12', h: [19, 20, 21, 22, 23] },
+];
 const DIAS = [];
 for (let t = Date.UTC(2026, 11, 22); t <= Date.UTC(2027, 0, 5); t += 864e5) DIAS.push(new Date(t).toISOString().slice(0, 10));
 const SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -38,6 +42,7 @@ const fecha = d => { const t = new Date(d + 'T12:00:00Z'); return { dia: t.getUT
 const largo = d => { const f = fecha(d); return `${f.sem} ${f.dia} de ${f.mes}`; };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const hora = h => (h === 12 ? '12 pm' : h === 24 ? '12 am' : `${h - 12} pm`);
+const tramo = h => `${h - 12}-${h - 11}`;
 const rango = (a, b) => `de ${hora(a)} a ${hora(b)}`;
 const inicial = s => (s || '?').trim().charAt(0).toUpperCase();
 const nivel = (c, n) => (!c ? 0 : c === n ? 3 : c / n >= 0.75 ? 2 : 1);
@@ -52,7 +57,7 @@ async function api(body) {
     body: body && JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.');
+  if (!r.ok) throw new Error(j.error || 'No hay conexión. Revisa tu internet y prueba otra vez.');
   return j;
 }
 
@@ -114,7 +119,7 @@ function loadGoogle() {
           msg('');
           $('login').hidden = true; $('loading').hidden = false;
           await boot();
-          if (S.me) toast(`Qué bueno tenerte aquí, ${S.me.nombre}`);
+          if (S.me) toast(`Habla, ${S.me.nombre}. Ya era hora.`);
         } catch (e) { msg(e.message); }
       },
     });
@@ -123,7 +128,7 @@ function loadGoogle() {
   if (window.google?.accounts?.id) return init();
   const s = el('script', { src: 'https://accounts.google.com/gsi/client', async: '' });
   s.onload = init;
-  s.onerror = () => msg('No pudimos cargar el botón de Google. Revisa tu conexión y recarga la página.');
+  s.onerror = () => msg('No cargó el botón de Google. Revisa tu internet y recarga la página.');
   document.head.append(s);
 }
 
@@ -149,10 +154,13 @@ function renderHorario() {
         el('div', { class: 'day-actions' },
           el('button', { type: 'button', class: 'btn ghost small', 'data-all': d, text: 'Todo el día' }),
           el('button', { type: 'button', class: 'btn ghost small', 'data-clear': d, text: 'Limpiar' }))),
-      el('div', { class: 'hours' }, ...HOURS.map(h => el('button', {
-        type: 'button', class: 'h', 'data-k': `${d}-${h}`, 'aria-pressed': 'false',
-        'aria-label': `${largo(d)}, ${rango(h, h + 1)}`,
-      }, icon('i-check'), hora(h)))));
+      el('div', { class: 'hours' }, ...ROWS.map((row, i) => el('div', { class: 'hrow' },
+        el('button', { type: 'button', class: 'rowlbl', 'data-row': `${d}|${i}`, 'aria-label': `Marcar o quitar la ${row.t.toLowerCase()} del ${largo(d)}` },
+          el('b', { text: row.t }), el('small', { text: row.r })),
+        ...row.h.map(h => el('button', {
+          type: 'button', class: 'h', 'data-k': `${d}-${h}`, 'aria-pressed': 'false',
+          'aria-label': `${largo(d)}, ${rango(h, h + 1)}`,
+        }, tramo(h)))))));
   }));
   DIAS.forEach(updateDay);
   updateCount(false);
@@ -167,7 +175,8 @@ function updateDay(d) {
     if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', on);
   });
   box.classList.toggle('has', n > 0);
-  box.querySelector('.day-sub').textContent = n === 12 ? 'Libre todo el día' : n ? plural(n, 'hora marcada', 'horas marcadas') : 'Sin marcar todavía';
+  box.querySelectorAll('.rowlbl').forEach(l => l.classList.toggle('full', ROWS[l.dataset.row.split('|')[1]].h.every(h => draft.slots.has(`${d}-${h}`))));
+  box.querySelector('.day-sub').textContent = n === HOURS.length ? 'Libre todo el día' : n ? plural(n, 'hora marcada', 'horas marcadas') : 'Nada marcado todavía';
 }
 function updateCount(pop = true) {
   const p = $('miConteo');
@@ -175,13 +184,39 @@ function updateCount(pop = true) {
   if (pop) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
 }
 
+// Tocar o deslizar el dedo: el primer bloque decide si se marca o se desmarca.
+let paint = null;
+function pintar(b) {
+  if (!b?.dataset.k || !paint) return;
+  paint.on ? draft.slots.add(b.dataset.k) : draft.slots.delete(b.dataset.k);
+  updateDay(b.dataset.k.slice(0, 10)); updateCount(); markDirty();
+}
+$('days').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.h');
+  if (!b) return;
+  e.preventDefault();
+  paint = { on: !draft.slots.has(b.dataset.k) };
+  pintar(b);
+});
+$('days').addEventListener('pointermove', e => {
+  if (paint) pintar(document.elementFromPoint(e.clientX, e.clientY)?.closest('.h'));
+});
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => (paint = null)));
+
 $('days').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   let d;
   if (b.dataset.k) {
+    if (e.detail !== 0) return; // el puntero ya lo marcó; esto es solo para teclado
     draft.slots.has(b.dataset.k) ? draft.slots.delete(b.dataset.k) : draft.slots.add(b.dataset.k);
     d = b.dataset.k.slice(0, 10);
+  } else if (b.dataset.row) {
+    const [dd, i] = b.dataset.row.split('|');
+    d = dd;
+    const keys = ROWS[i].h.map(h => `${d}-${h}`);
+    const all = keys.every(k => draft.slots.has(k));
+    keys.forEach(k => (all ? draft.slots.delete(k) : draft.slots.add(k)));
   } else if (b.dataset.all) {
     d = b.dataset.all; HOURS.forEach(h => draft.slots.add(`${d}-${h}`));
   } else if (b.dataset.clear) {
@@ -241,15 +276,15 @@ function renderCoinc() {
     li.addEventListener('click', open);
     li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     return li;
-  }) : [el('li', { class: 'empty', text: 'Todavía nadie marcó horarios. Sé el primero y anima al resto.' })]));
+  }) : [el('li', { class: 'empty', text: 'Nadie ha marcado nada todavía. Típico. Sé el primero y que los demás se avergüencen.' })]));
   $('best').querySelector('.empty')?.style.setProperty('cursor', 'default');
 
   $('legend').replaceChildren(...NIVEL.slice().reverse().map(l => el('li', {}, el('i', { class: l.c }), l.t)));
 
   let i = 0;
   $('heat').replaceChildren(
-    el('span', { class: 'hh', text: '' }),
-    ...HOURS.map(h => el('span', { class: 'hh', text: hora(h).replace(' pm', '') })),
+    el('span', { class: 'hh', text: 'pm' }),
+    ...HOURS.map(h => el('span', { class: 'hh', text: String(h - 12) })),
     ...DIAS.flatMap(d => {
       const f = fecha(d);
       return [
@@ -275,8 +310,8 @@ function openSheet(title, yes, no) {
   const chips = (arr, cls, vacio) => el('div', { class: 'chips' },
     ...(arr.length ? arr.map(p => el('span', { class: cls, text: p.nombre })) : [el('span', { class: 'no', text: vacio })]));
   $('sheetBody').replaceChildren(
-    el('h4', { text: `Pueden (${yes.length})` }), chips(yes, 'yes', 'Nadie por ahora'),
-    el('h4', { text: `No pueden (${no.length})` }), chips(no, 'no', 'Todos pueden'));
+    el('h4', { text: `Pueden (${yes.length})` }), chips(yes, 'yes', 'Nadie, qué roche'),
+    el('h4', { text: `Se corren (${no.length})` }), chips(no, 'no', 'Nadie, milagro navideño'));
   $('sheet').hidden = false; $('sheetBg').hidden = false;
   $('sheetX').focus();
 }
@@ -323,15 +358,15 @@ function renderSecret() {
   if (!so) {
     box.replaceChildren(
       el('h2', { text: 'Amigo secreto' }),
-      el('p', { text: 'Todavía no hacemos el sorteo. Cuando estemos todos, se sortea y aquí vas a descubrir a quién le regalas.' }));
+      el('p', { text: 'Todavía no hay sorteo. Cuando todos se dignen a entrar, se sortea y aquí ves a quién le toca tu regalo.' }));
     const g = el('div', { class: 'box', 'aria-hidden': 'true' }); g.innerHTML = BOX;
     box.prepend(g);
     return;
   }
   if (!so.amigo) {
     box.replaceChildren(
-      el('h2', { text: 'Llegaste justo después del sorteo' }),
-      el('p', { text: 'El sorteo ya se hizo y todavía no estás incluido. Avísale a quien organiza para que lo vuelva a hacer contigo.' }));
+      el('h2', { text: 'Llegaste tarde, como siempre' }),
+      el('p', { text: 'El sorteo ya se hizo sin ti. Avísale al organizador pa\' que lo rehaga contigo.' }));
     return;
   }
   const btn = el('button', { type: 'button', class: 'box', 'aria-label': 'Abrir el regalo para ver a quién le regalas' });
@@ -341,8 +376,8 @@ function renderSecret() {
     el('p', { class: 'who', text: so.amigo.nombre }),
     so.amigo.deseos.length
       ? el('ul', {}, ...so.amigo.deseos.map(d => el('li', { text: d })))
-      : el('p', { text: 'Todavía no escribe su lista de deseos. Vuelve a mirar en unos días.' }));
-  const hint = el('p', { text: 'Toca el regalo para descubrir a quién le regalas. Mira bien que nadie esté viendo tu pantalla.' });
+      : el('p', { text: 'No ha puesto su lista todavía. Pregúntale piola o vuelve a mirar luego.' }));
+  const hint = el('p', { text: 'Toca el regalo pa\' ver a quién le regalas. Fíjate que nadie esté chismoseando tu pantalla.' });
   btn.addEventListener('click', () => {
     const open = !btn.classList.contains('open');
     btn.classList.toggle('open', open);
@@ -360,7 +395,7 @@ function renderInter() {
   $('montoFinal').replaceChildren(
     el('p', { text: 'Monto acordado' }),
     el('span', { class: 'big', text: mf ? `S/ ${mf}` : 'Por definir' }),
-    el('p', { text: mf ? 'Puede ser un poquito más o menos. Lo que cuenta es el detalle.' : 'Se anunciará cuando todos hayan propuesto.' }));
+    el('p', { text: mf ? 'Un toque más o menos, pero no te pases de misio.' : 'Se anuncia cuando todos hayan propuesto. O sea, quién sabe cuándo.' }));
   if (document.activeElement !== $('monto')) $('monto').value = draft.monto ?? '';
   document.querySelectorAll('.wish').forEach((w, i) => { if (document.activeElement !== w) w.value = draft.deseos[i] || ''; });
 
@@ -368,7 +403,7 @@ function renderInter() {
     el('div', { class: 'pn' }, el('span', { class: 'avatar', text: inicial(p.nombre) }), p.nombre,
       p.id === S.me.id ? el('span', { class: 'tag', text: 'Tú' }) : null),
     p.deseos.length ? el('ul', {}, ...p.deseos.map(d => el('li', { text: d })))
-      : el('p', { class: 'muted', text: 'Su lista todavía está vacía.' }))));
+      : el('p', { class: 'muted', text: 'No ha escrito nada. Después que no se queje.' }))));
 
   renderAdmin();
 }
@@ -402,8 +437,8 @@ function renderAdmin() {
   finalInput.value = S.montoFinal ?? '';
   const saveFinal = el('button', { type: 'button', class: 'btn green small', text: 'Anunciar monto' });
   saveFinal.addEventListener('click', () => {
-    if (!finalInput.value) return toast('Escribe un monto antes de anunciarlo.', true);
-    adminDo({ action: 'montoFinal', monto: +finalInput.value }, 'Monto anunciado a todos.');
+    if (!finalInput.value) return toast('Pon un monto antes de anunciarlo.', true);
+    adminDo({ action: 'montoFinal', monto: +finalInput.value }, 'Monto anunciado. Ya no hay excusa.');
   });
   const clearFinal = el('button', { type: 'button', class: 'btn ghost small', text: 'Quitar monto' });
   clearFinal.addEventListener('click', () => adminDo({ action: 'montoFinal', monto: null }, 'Monto quitado.'));
@@ -412,13 +447,13 @@ function renderAdmin() {
   const sortBtn = el('button', { type: 'button', class: 'btn primary small', text: so ? 'Rehacer sorteo' : 'Hacer el sorteo' });
   if (n < 3) sortBtn.disabled = true;
   confirmable(sortBtn, sortBtn.textContent, 'Toca otra vez para confirmar', () =>
-    adminDo({ action: 'sortear' }, 'Sorteo listo. Cada uno ya puede ver a quién le regala.'));
+    adminDo({ action: 'sortear' }, 'Sorteo listo. Ya cada uno ve a quién le regala.'));
   const undoBtn = so ? el('button', { type: 'button', class: 'btn ghost small', text: 'Anular sorteo' }) : null;
   if (undoBtn) confirmable(undoBtn, 'Anular sorteo', 'Toca otra vez para anular', () => adminDo({ action: 'borrarSorteo' }, 'Sorteo anulado.'));
 
   box.replaceChildren(
     el('span', { class: 'tag', text: 'Solo tú ves esto' }),
-    el('h2', { text: 'Panel de quien organiza' }),
+    el('h2', { text: 'Panel del organizador' }),
     el('p', { class: 'muted', text: 'Aquí ves las propuestas de monto y manejas el sorteo.' }),
 
     el('div', { class: 'admin-sec' },
@@ -438,7 +473,7 @@ function renderAdmin() {
       el('h3', { text: 'Sorteo de amigo secreto' }),
       el('p', { class: 'muted', text: so
         ? `Lo hiciste el ${new Date(so.fecha).toLocaleDateString('es-PE', { dateStyle: 'long' })}. Ni tú puedes ver las parejas: es secreto para todos.`
-        : n < 3 ? 'Se necesitan al menos 3 personas inscritas para sortear.' : `Hay ${n} personas inscritas. Cuando estén todos, haz el sorteo.` }),
+        : n < 3 ? 'Se necesitan al menos 3 patas inscritas para sortear.' : `Hay ${n} inscritos. Cuando estén todos (si es que algún día), haz el sorteo.` }),
       S.fueraDelSorteo.length
         ? el('p', { class: 'warn', text: `Se unieron después del sorteo: ${S.fueraDelSorteo.join(', ')}. Rehaz el sorteo para incluirlos.` })
         : null,
@@ -448,7 +483,7 @@ function renderAdmin() {
 /* ---------------- Guardar, salir, borrar ---------------- */
 $('save').addEventListener('click', async () => {
   if (!draft.nombre.trim()) {
-    toast('Escribe tu nombre antes de guardar.', true);
+    toast('Pon tu nombre antes de guardar, pe.', true);
     switchTab('horario'); $('nombre').focus(); return;
   }
   const btn = $('save');
@@ -456,16 +491,16 @@ $('save').addEventListener('click', async () => {
   try {
     await api({ action: 'save', nombre: draft.nombre, slots: [...draft.slots], deseos: draft.deseos, monto: draft.monto });
     dirty = false; $('savebar').classList.remove('show');
-    toast('Listo, guardamos tus cambios.');
+    toast('Listo, guardado.');
     await refresh();
   } catch (e) { toast(e.message, true); }
-  finally { btn.disabled = false; btn.textContent = 'Guardar cambios'; }
+  finally { btn.disabled = false; btn.textContent = 'Guardar'; }
 });
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 $('logout').addEventListener('click', async () => {
   if (dirty && !$('logout').dataset.armed) {
-    $('logout').dataset.armed = '1'; $('logout').textContent = 'Hay cambios sin guardar. ¿Salir igual?';
+    $('logout').dataset.armed = '1'; $('logout').textContent = 'No guardaste. ¿Salir igual?';
     return;
   }
   await api({ action: 'logout' }).catch(() => {});
@@ -473,7 +508,7 @@ $('logout').addEventListener('click', async () => {
   dirty = false; location.reload();
 });
 
-confirmable($('borrar'), 'Borrar mis datos', 'Toca otra vez para borrar todo', async () => {
+confirmable($('borrar'), 'Borrar mis datos', 'Toca otra vez si de verdad te corres', async () => {
   try { await api({ action: 'delete' }); dirty = false; location.reload(); }
   catch (e) { toast(e.message, true); }
 });

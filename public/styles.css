@@ -34,11 +34,10 @@ button{cursor:pointer;border:0;background:none}
 
 .hero-inner{position:relative;max-width:980px;margin:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px}
 .hero-text{max-width:600px;animation:rise .8s var(--ease) both}
-.eyebrow{display:inline-block;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;
-  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:99px;margin-bottom:14px}
 h1{font:800 clamp(2.5rem,8vw,4.4rem)/1 var(--display);letter-spacing:-.02em;text-shadow:0 3px 0 rgba(0,0,0,.15)}
 .lead{margin-top:16px;font-size:1.08rem;max-width:520px;color:#ffeceb}
-.when{margin-top:18px;display:inline-flex;gap:10px;align-items:center;font-weight:700;font-size:.92rem;
+.pills{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.when{display:inline-flex;gap:10px;align-items:center;font-weight:700;font-size:.92rem;
   background:#fff;color:var(--red-d);padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
 .gift{position:absolute;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
 .g1{--box:#1d7a46;--lid:#2a9a5b;--rib:#f2b632;--knot:#d99a12;width:120px;right:150px;bottom:-30px;animation:bob 4s ease-in-out infinite}
@@ -116,13 +115,17 @@ h3{font:700 1.08rem/1.3 var(--display)}
 .day-name span{font-size:.84rem;color:var(--muted)}
 .tag{display:inline-block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-d);background:var(--gold-l);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
 .day-actions{display:flex;gap:6px}
-.hours{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.h{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 2px;border-radius:11px;border:1.5px solid var(--line);
-  background:#fff;font-weight:700;font-size:.82rem;color:var(--muted);transition:background .2s,border-color .2s,color .2s,transform .15s}
+.hours{display:grid;gap:8px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hrow{display:grid;grid-template-columns:62px repeat(6,1fr);gap:5px;align-items:stretch}
+.rowlbl{display:grid;align-content:center;text-align:left;padding:4px 8px;border-radius:11px;background:var(--n0);line-height:1.1;transition:background .2s}
+.rowlbl b{font-size:.8rem}
+.rowlbl small{font-size:.66rem;color:var(--muted);font-weight:700}
+.rowlbl.full{background:var(--green-l);color:var(--green-d)}
+.h{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:4px 1px;border-radius:11px;border:1.5px solid var(--line);
+  background:#fff;font-weight:800;font-size:.8rem;color:var(--muted);transition:background .2s,border-color .2s,color .2s,transform .15s;-webkit-tap-highlight-color:transparent}
 .h:hover{border-color:#cfe6d6}
 .h[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;animation:pop .3s var(--ease)}
-.h .ico{width:.9em;height:.9em;display:none}
-.h[aria-pressed=true] .ico{display:block}
+.h .ico{display:none}
 @keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 
 /* ---------- Coincidencias ---------- */
@@ -250,7 +253,8 @@ footer a{color:var(--red-d);font-weight:700}
 }
 @media (max-width:420px){
   .tabs button .ico{display:none}
-  .hours{grid-template-columns:repeat(4,1fr)}
+  .hrow{grid-template-columns:52px repeat(6,1fr);gap:4px}
+  .h{font-size:.74rem}
   .day-actions{width:100%}
   .day-actions .btn{flex:1}
   .votes li{grid-template-columns:84px 1fr 96px}

@@ -18,10 +18,12 @@
   <div class="hero-inner">
     <svg class="gift g1" viewBox="0 0 120 120" aria-hidden="true"><use href="#gift"/></svg>
     <div class="hero-text">
-      <p class="eyebrow">Fin de año, todos juntos</p>
       <h1>Intercambio<br>de regalos</h1>
-      <p class="lead">Este año toca vernos, abrir regalos y cerrar el año como se debe. Marca cuándo puedes y encontremos el mejor momento para todos.</p>
-      <p class="when"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cal"/></svg>Del martes 22 de diciembre al martes 5 de enero, de 12 pm a 12 am</p>
+      <p class="lead">A ver si esta vez sí nos juntamos, porque ustedes nunca tienen tiempo ni pa' una chela. Marquen sus horas y se acabó el floro.</p>
+      <div class="pills">
+        <p class="when"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cal"/></svg>Del 22 de diciembre al 5 de enero, de 1 pm a 12 am</p>
+        <p class="when"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg>Los Hinojos del Carajo</p>
+      </div>
     </div>
     <svg class="gift g2" viewBox="0 0 120 120" aria-hidden="true"><use href="#gift"/></svg>
     <svg class="gift g3" viewBox="0 0 120 120" aria-hidden="true"><use href="#gift"/></svg>
@@ -32,13 +34,13 @@
 <main>
   <section id="loading" class="card center rise">
     <div class="spinner" aria-hidden="true"></div>
-    <p class="muted">Preparando todo...</p>
+    <p class="muted">Cargando, aguanta un toque...</p>
   </section>
 
   <section id="login" class="card login rise" hidden>
     <svg class="login-gift" viewBox="0 0 120 120" aria-hidden="true"><use href="#gift"/></svg>
-    <h2>Hola, qué bueno verte por aquí</h2>
-    <p>Entra con tu cuenta de Google para marcar tus horarios, armar tu lista de deseos y ver a quién le regalas. Solo mostramos tu nombre al grupo.</p>
+    <h2>Habla, causa</h2>
+    <p>Entra con tu Google, marca cuándo estás libre, arma tu lista de deseos y descubre a quién le regalas. Tu correo no lo ve nadie, solo tu nombre.</p>
     <div id="gbtn" class="gbtn"></div>
     <p id="loginMsg" class="msg" role="status"></p>
   </section>
@@ -47,7 +49,7 @@
     <div class="userbar rise">
       <div class="avatar" id="avatar" aria-hidden="true"></div>
       <p>Hola, <strong id="hola"></strong></p>
-      <button class="btn ghost small" id="logout" type="button">Cerrar sesión</button>
+      <button class="btn ghost small" id="logout" type="button">Salir</button>
     </div>
 
     <nav class="tabs rise" role="tablist" aria-label="Secciones">
@@ -64,15 +66,15 @@
     <div class="panel" id="p-horario" role="tabpanel" aria-labelledby="t-horario">
       <section class="card rise">
         <label class="label" for="nombre">Tu nombre</label>
-        <input id="nombre" class="input" maxlength="30" autocomplete="given-name" placeholder="Cómo te conoce el grupo">
-        <p class="hint">Así te verán los demás. Puede ser tu apodo.</p>
+        <input id="nombre" class="input" maxlength="30" autocomplete="given-name" placeholder="Tu nombre o tu chapa">
+        <p class="hint">Así te van a ver los demás. Si tienes chapa, mejor.</p>
       </section>
 
       <section class="card rise">
         <div class="card-head">
           <div>
-            <h2>¿Cuándo puedes?</h2>
-            <p class="muted">Toca las horas en las que estás libre. Si tienes el día completo, márcalo de una vez.</p>
+            <h2>¿Cuándo estás libre?</h2>
+            <p class="muted">Toca o desliza el dedo sobre las horas en que puedes. Todas son de la tarde y la noche. Sin excusas esta vez.</p>
           </div>
           <p class="pill" id="miConteo">0 horas</p>
         </div>
@@ -80,8 +82,8 @@
       </section>
 
       <section class="card soft rise">
-        <h3>¿Ya no vas a participar?</h3>
-        <p class="muted">Puedes borrar tus datos cuando quieras. No hay problema.</p>
+        <h3>¿Te vas a correr?</h3>
+        <p class="muted">Si te rajas, puedes borrar tus datos. Pero que quede claro que te corriste.</p>
         <button class="btn danger-ghost small" id="borrar" type="button">Borrar mis datos</button>
       </section>
     </div>
@@ -91,12 +93,12 @@
       <section class="stats rise">
         <div class="stat"><span class="stat-n" id="stResp">0</span><span class="stat-t">ya marcaron sus horas</span></div>
         <div class="stat"><span class="stat-n" id="stTodos">0</span><span class="stat-t">horas en las que podemos todos</span></div>
-        <div class="stat"><span class="stat-n" id="stMax">0</span><span class="stat-t">personas como máximo a la vez</span></div>
+        <div class="stat"><span class="stat-n" id="stMax">0</span><span class="stat-t">patas como máximo a la vez</span></div>
       </section>
 
       <section class="card rise">
-        <h2>Los mejores momentos</h2>
-        <p class="muted">Los bloques donde más gente coincide. Se actualizan solos.</p>
+        <h2>Donde más coincidimos</h2>
+        <p class="muted">Los bloques donde más patas pueden. Se actualiza solo.</p>
         <ol class="best" id="best"></ol>
       </section>
 
@@ -104,7 +106,7 @@
         <div class="card-head">
           <div>
             <h2>Mapa de coincidencias</h2>
-            <p class="muted">Cada casilla dice cuántos pueden. Tócala para ver quiénes.</p>
+            <p class="muted">El número es cuántos pueden. Toca una casilla para ver quién se está corriendo.</p>
           </div>
         </div>
         <ul class="legend" id="legend"></ul>
@@ -119,8 +121,8 @@
       <section class="card rise">
         <div class="monto-grid">
           <div>
-            <h2>¿Cuánto gastamos?</h2>
-            <p class="muted">Propón un monto para el regalo. Solo quien organiza ve las propuestas y elige el monto final.</p>
+            <h2>¿Cuánto se gasta?</h2>
+            <p class="muted">Propón un monto. Solo el organizador ve las propuestas, así que nadie te va a palteear por misio.</p>
             <label class="label" for="monto">Tu propuesta</label>
             <div class="money"><span>S/</span><input id="monto" class="input" type="number" inputmode="numeric" min="1" max="2000" placeholder="Por ejemplo, 50"></div>
           </div>
@@ -130,16 +132,18 @@
 
       <section class="card rise">
         <h2>Tu lista de deseos</h2>
-        <p class="muted">Dale una pista a quien te toque. Hasta tres ideas, del regalo soñado al más sencillo.</p>
+        <p class="muted">Dale una pista a quien te toque, pa' que no te regale cualquier huevada. Hasta cinco ideas.</p>
         <div class="wishes">
-          <input class="input wish" maxlength="80" placeholder="Algo que te encantaría recibir">
+          <input class="input wish" maxlength="80" placeholder="Lo que de verdad quieres">
           <input class="input wish" maxlength="80" placeholder="Otra idea">
-          <input class="input wish" maxlength="80" placeholder="Una más, por si acaso">
+          <input class="input wish" maxlength="80" placeholder="Algo más barato, por si acaso">
+          <input class="input wish" maxlength="80" placeholder="El plan B">
+          <input class="input wish" maxlength="80" placeholder="Lo que sea, menos medias">
         </div>
       </section>
 
       <section class="card rise">
-        <h2>Lo que le gustaría a cada uno</h2>
+        <h2>Lo que pide cada uno</h2>
         <ul class="people" id="people"></ul>
       </section>
 
@@ -149,12 +153,12 @@
 </main>
 
 <footer>
-  <p>Hecho con cariño para el grupo. <a href="/privacidad.html">Privacidad</a> · <a href="https://github.com/ArroyoVet/Intercambio-horarios">Ver el código</a></p>
+  <p>Hecho para el grupo más falla de Lima. <a href="/privacidad.html">Privacidad</a> · <a href="https://github.com/ArroyoVet/Intercambio-horarios">Ver el código</a></p>
 </footer>
 
 <div class="savebar" id="savebar" role="region" aria-label="Cambios sin guardar">
-  <p><span class="dot" aria-hidden="true"></span>Tienes cambios sin guardar</p>
-  <button class="btn primary" id="save" type="button">Guardar cambios</button>
+  <p><span class="dot" aria-hidden="true"></span>No has guardado, oe</p>
+  <button class="btn primary" id="save" type="button">Guardar</button>
 </div>
 
 <div class="sheet-bg" id="sheetBg" hidden></div>
@@ -184,6 +188,7 @@
     <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2"/></g></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3.5-6-4-6-1.5S10 8 12 8zM12 8c1.5-3.5 6-4 6-1.5S14 8 12 8z"/></g></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 6 6.4.6-4.9 4.3 1.5 6.3L12 16.4l-5.6 3.3 1.5-6.3L3 9.1l6.4-.6z" fill="currentColor"/></symbol>
   </defs>

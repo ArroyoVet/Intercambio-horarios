@@ -1,6 +1,6 @@
 import { put, list, get, del } from '@vercel/blob';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { ADMIN, clean, userId, newToken, tokenHash, TOKEN_RE, sortear, limpiarDatos } from './_core.js';
+import { ADMIN, SLOTS, clean, userId, newToken, tokenHash, TOKEN_RE, sortear, limpiarDatos } from './_core.js';
 
 const JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 // El Client ID de Google es público por diseño.
@@ -14,6 +14,8 @@ async function read(path) {
 }
 const write = (path, obj) => put(path, JSON.stringify(obj), OPTS);
 const userPath = id => `users/${id}.json`;
+// Horas que ya no existen (p. ej. el antiguo bloque de 12 pm) no se muestran.
+const validSlots = s => (s || []).filter(k => SLOTS.has(k));
 
 async function users() {
   const { blobs } = await list({ prefix: 'users/', limit: 200 });
@@ -42,9 +44,9 @@ function estado(me, all, config) {
   const amigo = pares && byId[pares[me.id]];
   return {
     clientId: CLIENT_ID,
-    me: { id: me.id, nombre: me.nombre, slots: me.slots, deseos: me.deseos, monto: me.monto, admin },
+    me: { id: me.id, nombre: me.nombre, slots: validSlots(me.slots), deseos: me.deseos, monto: me.monto, admin },
     personas: all
-      .map(u => ({ id: u.id, nombre: u.nombre, slots: u.slots, deseos: u.deseos }))
+      .map(u => ({ id: u.id, nombre: u.nombre, slots: validSlots(u.slots), deseos: u.deseos }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
     montoFinal: config.montoFinal ?? null,
     sorteo: pares
@@ -71,9 +73,9 @@ export default async function handler(req, res) {
           audience: CLIENT_ID,
         }));
       } catch {
-        return res.status(401).json({ error: 'No pudimos confirmar tu cuenta de Google. Inténtalo otra vez.' });
+        return res.status(401).json({ error: 'Google no nos dejó confirmar tu cuenta. Prueba otra vez.' });
       }
-      if (!p.email_verified) return res.status(401).json({ error: 'Tu correo de Google no está verificado.' });
+      if (!p.email_verified) return res.status(401).json({ error: 'Tu correo de Google no está verificado, causa.' });
       const id = userId(p.sub);
       const prev = await read(userPath(id));
       const nombre = prev?.nombre || clean(p.given_name || p.name, 30) || 'Sin nombre';
@@ -96,7 +98,7 @@ export default async function handler(req, res) {
     if (!me) {
       if (cookieToken(req)) setCookie(res, '', 0);
       if (req.method === 'GET') return res.status(200).json({ clientId: CLIENT_ID, me: null });
-      return res.status(401).json({ error: 'Tu sesión terminó. Vuelve a entrar con Google.' });
+      return res.status(401).json({ error: 'Se te cerró la sesión. Entra de nuevo con Google.' });
     }
 
     const config = (await read('config.json')) || {};
@@ -106,20 +108,20 @@ export default async function handler(req, res) {
 
     if (body.action === 'save') {
       const datos = limpiarDatos(body);
-      if (!datos.nombre) return res.status(400).json({ error: 'Escribe tu nombre para que el grupo sepa quién eres.' });
+      if (!datos.nombre) return res.status(400).json({ error: 'Pon tu nombre, pe. Si no, nadie sabe quién eres.' });
       await write(userPath(id), { ...me, ...datos });
       return res.status(200).json({ ok: true });
     }
 
     if (body.action === 'delete') {
       if (config.sorteo?.pares?.[id])
-        return res.status(409).json({ error: 'Ya entraste en el sorteo. Pídele a quien organiza que lo rehaga antes de borrar tus datos.' });
+        return res.status(409).json({ error: 'Ya entraste al sorteo. Pídele al organizador que lo rehaga antes de correrte.' });
       await del(userPath(id));
       setCookie(res, '', 0);
       return res.status(200).json({ ok: true });
     }
 
-    if (me.email !== ADMIN) return res.status(403).json({ error: 'Solo quien organiza puede hacer esto.' });
+    if (me.email !== ADMIN) return res.status(403).json({ error: 'Tranquilo, eso solo lo puede hacer el organizador.' });
 
     if (body.action === 'montoFinal') {
       const { monto } = limpiarDatos({ monto: body.monto });
@@ -141,6 +143,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Acción desconocida' });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: 'Algo salió mal de nuestro lado. Inténtalo otra vez en un momento.' });
+    return res.status(500).json({ error: 'Algo se malogró de nuestro lado. Prueba otra vez en un ratito.' });
   }
 }
