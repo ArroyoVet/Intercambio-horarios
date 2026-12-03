@@ -1,10 +1,11 @@
 import { put, list, get, del } from '@vercel/blob';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { ADMIN, clean, userId, sign, verify, sortear, limpiarDatos } from './_core.js';
+import { ADMIN, clean, userId, newToken, tokenHash, TOKEN_RE, sortear, limpiarDatos } from './_core.js';
 
 const JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
-const SECRET = process.env.SESSION_SECRET;
+// El Client ID de Google es público por diseño.
+const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || 'PENDIENTE';
+const DAYS = 30;
 const OPTS = { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true };
 
 async function read(path) {
@@ -22,9 +23,16 @@ async function users() {
 const setCookie = (res, value, maxAge) =>
   res.setHeader('Set-Cookie', `s=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`);
 
-function sessionId(req) {
+function cookieToken(req) {
   const m = /(?:^|;\s*)s=([^;]+)/.exec(req.headers.cookie || '');
-  return verify(m?.[1], SECRET);
+  return m && TOKEN_RE.test(m[1]) ? m[1] : null;
+}
+const sessionPath = t => `sessions/${tokenHash(t)}.json`;
+
+async function sessionId(req) {
+  const t = cookieToken(req);
+  const s = t && (await read(sessionPath(t)));
+  return s && s.exp > Date.now() ? s.id : null;
 }
 
 function estado(me, all, config) {
@@ -51,7 +59,6 @@ function estado(me, all, config) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!CLIENT_ID || !SECRET) return res.status(500).json({ error: 'La web todavía no está configurada.' });
 
   try {
     const body = req.method === 'POST' ? req.body || {} : {};
@@ -71,19 +78,23 @@ export default async function handler(req, res) {
       const prev = await read(userPath(id));
       const nombre = prev?.nombre || clean(p.given_name || p.name, 30) || 'Sin nombre';
       await write(userPath(id), { slots: [], deseos: [], monto: null, ...prev, id, email: p.email, nombre });
-      setCookie(res, sign(id, SECRET), 30 * 86400);
+      const token = newToken();
+      await write(sessionPath(token), { id, exp: Date.now() + DAYS * 864e5 });
+      setCookie(res, token, DAYS * 86400);
       return res.status(200).json({ ok: true });
     }
 
     if (body.action === 'logout') {
+      const t = cookieToken(req);
+      if (t) await del(sessionPath(t));
       setCookie(res, '', 0);
       return res.status(200).json({ ok: true });
     }
 
-    const id = sessionId(req);
+    const id = await sessionId(req);
     const me = id && (await read(userPath(id)));
     if (!me) {
-      if (id) setCookie(res, '', 0);
+      if (cookieToken(req)) setCookie(res, '', 0);
       if (req.method === 'GET') return res.status(200).json({ clientId: CLIENT_ID, me: null });
       return res.status(401).json({ error: 'Tu sesión terminó. Vuelve a entrar con Google.' });
     }

@@ -11,10 +11,10 @@ Web para que el grupo elija el mejor horario para el intercambio de regalos de f
 Hecho con HTML, CSS y JavaScript sin frameworks, y una función en Vercel (`api/data.js`)
 que guarda los datos en Vercel Blob privado.
 
-## Variables de entorno
+## Configuración
 
-- `GOOGLE_CLIENT_ID`: Client ID web de Google.
-- `SESSION_SECRET`: texto aleatorio largo para firmar la sesión.
+- El Client ID web de Google va en `api/data.js` (o en la variable `GOOGLE_CLIENT_ID`).
+- Las sesiones se guardan en Blob como hash de un token aleatorio; no hace falta ninguna clave secreta.
 
 ## Pruebas
 

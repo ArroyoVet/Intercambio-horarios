@@ -14,20 +14,10 @@ export const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().sli
 // Id público: no exponemos el "sub" de Google.
 export const userId = sub => crypto.createHash('sha256').update('hg:' + sub).digest('hex').slice(0, 16);
 
-const mac = (p, secret) => crypto.createHmac('sha256', secret).update(p).digest('base64url');
-
-export function sign(id, secret, days = 30) {
-  const p = `${id}.${Date.now() + days * 864e5}`;
-  return `${p}.${mac(p, secret)}`;
-}
-
-export function verify(token, secret) {
-  const [id, exp, sig] = String(token || '').split('.');
-  if (!id || !exp || !sig) return null;
-  const a = Buffer.from(sig), b = Buffer.from(mac(`${id}.${exp}`, secret));
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b) || +exp < Date.now()) return null;
-  return id;
-}
+// Sesión: token aleatorio en la cookie; en el almacenamiento solo guardamos su hash.
+export const newToken = () => crypto.randomBytes(32).toString('base64url');
+export const tokenHash = t => crypto.createHash('sha256').update(String(t)).digest('hex');
+export const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 // Un solo ciclo aleatorio: nadie se regala a sí mismo.
 export function sortear(ids, rand = Math.random) {

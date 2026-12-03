@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import { DIAS, SLOTS, sign, verify, sortear, limpiarDatos } from './api/_core.js';
+import { DIAS, SLOTS, newToken, tokenHash, TOKEN_RE, sortear, limpiarDatos } from './api/_core.js';
 
 assert.equal(DIAS.length, 15);
 assert.equal(DIAS[0], '2026-12-22');
 assert.equal(DIAS.at(-1), '2027-01-05');
 assert.equal(SLOTS.size, 15 * 12);
 
-const t = sign('abc', 'secreto');
-assert.equal(verify(t, 'secreto'), 'abc');
-assert.equal(verify(t, 'otro'), null);
-assert.equal(verify(t.replace('abc', 'xyz'), 'secreto'), null);
-assert.equal(verify('', 'secreto'), null);
+const t = newToken();
+assert.ok(TOKEN_RE.test(t));
+assert.notEqual(newToken(), t);
+assert.equal(tokenHash(t).length, 64);
+assert.ok(!TOKEN_RE.test('../x'));
 
 for (let n = 3; n < 12; n++) {
   const ids = Array.from({ length: n }, (_, i) => 'u' + i);
