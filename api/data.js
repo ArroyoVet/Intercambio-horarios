@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       } catch {
         return res.status(401).json({ error: 'Google no nos dejó confirmar tu cuenta. Prueba otra vez.' });
       }
-      if (!p.email_verified) return res.status(401).json({ error: 'Tu correo de Google no está verificado, causa.' });
+      if (!p.email_verified) return res.status(401).json({ error: 'Tu correo de Google no está verificado.' });
       const id = userId(p.sub);
       const prev = await read(userPath(id));
       const nombre = prev?.nombre || clean(p.given_name || p.name, 30) || 'Sin nombre';
@@ -108,20 +108,20 @@ export default async function handler(req, res) {
 
     if (body.action === 'save') {
       const datos = limpiarDatos(body);
-      if (!datos.nombre) return res.status(400).json({ error: 'Pon tu nombre, pe. Si no, nadie sabe quién eres.' });
+      if (!datos.nombre) return res.status(400).json({ error: 'Pon tu nombre. Si no, nadie sabe quién eres.' });
       await write(userPath(id), { ...me, ...datos });
       return res.status(200).json({ ok: true });
     }
 
     if (body.action === 'delete') {
       if (config.sorteo?.pares?.[id])
-        return res.status(409).json({ error: 'Ya entraste al sorteo. Pídele al organizador que lo rehaga antes de correrte.' });
+        return res.status(409).json({ error: 'Ya entraste al sorteo. Pídele al organizador que lo rehaga antes de borrar tus datos.' });
       await del(userPath(id));
       setCookie(res, '', 0);
       return res.status(200).json({ ok: true });
     }
 
-    if (me.email !== ADMIN) return res.status(403).json({ error: 'Tranquilo, eso solo lo puede hacer el organizador.' });
+    if (me.email !== ADMIN) return res.status(403).json({ error: 'Eso solo lo puede hacer el organizador.' });
 
     if (body.action === 'montoFinal') {
       const { monto } = limpiarDatos({ monto: body.monto });
@@ -143,6 +143,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Acción desconocida' });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: 'Algo se malogró de nuestro lado. Prueba otra vez en un ratito.' });
+    return res.status(500).json({ error: 'Algo falló de nuestro lado. Prueba otra vez en un rato.' });
   }
 }

@@ -21,7 +21,7 @@ export const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 // Un solo ciclo aleatorio: nadie se regala a sí mismo.
 export function sortear(ids, rand = Math.random) {
-  if (ids.length < 3) throw new Error('Se necesitan al menos 3 patas para el sorteo');
+  if (ids.length < 3) throw new Error('Se necesitan al menos 3 personas para el sorteo');
   const a = [...ids];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

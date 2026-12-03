@@ -19,7 +19,7 @@
     <svg class="gift g1" viewBox="0 0 120 120" aria-hidden="true"><use href="#gift"/></svg>
     <div class="hero-text">
       <h1>Intercambio<br>de regalos</h1>
-      <p class="lead">A ver si esta vez sí nos juntamos, porque ustedes nunca tienen tiempo ni pa' una chela. Marquen sus horas y se acabó el floro.</p>
+      <p class="lead">A ver si esta vez sí nos juntamos, porque nunca nadie tiene tiempo para nada. Marquen sus horas y dejen de dar excusas.</p>
       <div class="pills">
         <p class="when"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cal"/></svg>Del 22 de diciembre al 5 de enero, de 1 pm a 12 am</p>
         <p class="when"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg>Los Hinojos del Carajo</p>
@@ -34,13 +34,13 @@
 <main>
   <section id="loading" class="card center rise">
     <div class="spinner" aria-hidden="true"></div>
-    <p class="muted">Cargando, aguanta un toque...</p>
+    <p class="muted">Cargando...</p>
   </section>
 
   <section id="login" class="card login rise" hidden>
     <svg class="login-gift" viewBox="0 0 120 120" aria-hidden="true"><use href="#gift"/></svg>
-    <h2>Habla, causa</h2>
-    <p>Entra con tu Google, marca cuándo estás libre, arma tu lista de deseos y descubre a quién le regalas. Tu correo no lo ve nadie, solo tu nombre.</p>
+    <h2>Hola. Ya era hora</h2>
+    <p>Entra con tu cuenta de Google, marca cuándo estás libre, arma tu lista de deseos y descubre a quién le regalas. Tu correo no lo ve nadie, solo tu nombre.</p>
     <div id="gbtn" class="gbtn"></div>
     <p id="loginMsg" class="msg" role="status"></p>
   </section>
@@ -66,8 +66,8 @@
     <div class="panel" id="p-horario" role="tabpanel" aria-labelledby="t-horario">
       <section class="card rise">
         <label class="label" for="nombre">Tu nombre</label>
-        <input id="nombre" class="input" maxlength="30" autocomplete="given-name" placeholder="Tu nombre o tu chapa">
-        <p class="hint">Así te van a ver los demás. Si tienes chapa, mejor.</p>
+        <input id="nombre" class="input" maxlength="30" autocomplete="given-name" placeholder="Tu nombre o tu apodo">
+        <p class="hint">Así te van a ver los demás.</p>
       </section>
 
       <section class="card rise">
@@ -82,8 +82,8 @@
       </section>
 
       <section class="card soft rise">
-        <h3>¿Te vas a correr?</h3>
-        <p class="muted">Si te rajas, puedes borrar tus datos. Pero que quede claro que te corriste.</p>
+        <h3>¿Ya no vas?</h3>
+        <p class="muted">Puedes borrar tus datos. Nadie te va a juzgar. Bueno, un poco sí.</p>
         <button class="btn danger-ghost small" id="borrar" type="button">Borrar mis datos</button>
       </section>
     </div>
@@ -93,12 +93,12 @@
       <section class="stats rise">
         <div class="stat"><span class="stat-n" id="stResp">0</span><span class="stat-t">ya marcaron sus horas</span></div>
         <div class="stat"><span class="stat-n" id="stTodos">0</span><span class="stat-t">horas en las que podemos todos</span></div>
-        <div class="stat"><span class="stat-n" id="stMax">0</span><span class="stat-t">patas como máximo a la vez</span></div>
+        <div class="stat"><span class="stat-n" id="stMax">0</span><span class="stat-t">personas como máximo a la vez</span></div>
       </section>
 
       <section class="card rise">
         <h2>Donde más coincidimos</h2>
-        <p class="muted">Los bloques donde más patas pueden. Se actualiza solo.</p>
+        <p class="muted">Los bloques donde más gente puede. Se actualiza solo.</p>
         <ol class="best" id="best"></ol>
       </section>
 
@@ -106,7 +106,7 @@
         <div class="card-head">
           <div>
             <h2>Mapa de coincidencias</h2>
-            <p class="muted">El número es cuántos pueden. Toca una casilla para ver quién se está corriendo.</p>
+            <p class="muted">El número es cuántos pueden. Toca una casilla para ver quién puede y quién no.</p>
           </div>
         </div>
         <ul class="legend" id="legend"></ul>
@@ -122,7 +122,7 @@
         <div class="monto-grid">
           <div>
             <h2>¿Cuánto se gasta?</h2>
-            <p class="muted">Propón un monto. Solo el organizador ve las propuestas, así que nadie te va a palteear por misio.</p>
+            <p class="muted">Propón un monto. Solo el organizador ve las propuestas, así que nadie se va a enterar de cuánto propusiste.</p>
             <label class="label" for="monto">Tu propuesta</label>
             <div class="money"><span>S/</span><input id="monto" class="input" type="number" inputmode="numeric" min="1" max="2000" placeholder="Por ejemplo, 50"></div>
           </div>
@@ -132,7 +132,7 @@
 
       <section class="card rise">
         <h2>Tu lista de deseos</h2>
-        <p class="muted">Dale una pista a quien te toque, pa' que no te regale cualquier huevada. Hasta cinco ideas.</p>
+        <p class="muted">Dale una pista a quien te toque, para que no te regale cualquier cosa. Hasta cinco ideas.</p>
         <div class="wishes">
           <input class="input wish" maxlength="80" placeholder="Lo que de verdad quieres">
           <input class="input wish" maxlength="80" placeholder="Otra idea">
@@ -153,11 +153,11 @@
 </main>
 
 <footer>
-  <p>Hecho para el grupo más falla de Lima. <a href="/privacidad.html">Privacidad</a> · <a href="https://github.com/ArroyoVet/Intercambio-horarios">Ver el código</a></p>
+  <p>Hecho para un grupo que nunca tiene tiempo. <a href="/privacidad.html">Privacidad</a> · <a href="https://github.com/ArroyoVet/Intercambio-horarios">Ver el código</a></p>
 </footer>
 
 <div class="savebar" id="savebar" role="region" aria-label="Cambios sin guardar">
-  <p><span class="dot" aria-hidden="true"></span>No has guardado, oe</p>
+  <p><span class="dot" aria-hidden="true"></span>Tienes cambios sin guardar</p>
   <button class="btn primary" id="save" type="button">Guardar</button>
 </div>
 

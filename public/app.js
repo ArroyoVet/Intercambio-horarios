@@ -119,7 +119,7 @@ function loadGoogle() {
           msg('');
           $('login').hidden = true; $('loading').hidden = false;
           await boot();
-          if (S.me) toast(`Habla, ${S.me.nombre}. Ya era hora.`);
+          if (S.me) toast(`Hola, ${S.me.nombre}. Ya era hora.`);
         } catch (e) { msg(e.message); }
       },
     });
@@ -276,7 +276,7 @@ function renderCoinc() {
     li.addEventListener('click', open);
     li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     return li;
-  }) : [el('li', { class: 'empty', text: 'Nadie ha marcado nada todavía. Típico. Sé el primero y que los demás se avergüencen.' })]));
+  }) : [el('li', { class: 'empty', text: 'Nadie ha marcado nada todavía. Sorprendente. Sé el primero.' })]));
   $('best').querySelector('.empty')?.style.setProperty('cursor', 'default');
 
   $('legend').replaceChildren(...NIVEL.slice().reverse().map(l => el('li', {}, el('i', { class: l.c }), l.t)));
@@ -310,8 +310,8 @@ function openSheet(title, yes, no) {
   const chips = (arr, cls, vacio) => el('div', { class: 'chips' },
     ...(arr.length ? arr.map(p => el('span', { class: cls, text: p.nombre })) : [el('span', { class: 'no', text: vacio })]));
   $('sheetBody').replaceChildren(
-    el('h4', { text: `Pueden (${yes.length})` }), chips(yes, 'yes', 'Nadie, qué roche'),
-    el('h4', { text: `Se corren (${no.length})` }), chips(no, 'no', 'Nadie, milagro navideño'));
+    el('h4', { text: `Pueden (${yes.length})` }), chips(yes, 'yes', 'Nadie, por ahora'),
+    el('h4', { text: `No pueden (${no.length})` }), chips(no, 'no', 'Todos pueden. Milagro navideño'));
   $('sheet').hidden = false; $('sheetBg').hidden = false;
   $('sheetX').focus();
 }
@@ -358,7 +358,7 @@ function renderSecret() {
   if (!so) {
     box.replaceChildren(
       el('h2', { text: 'Amigo secreto' }),
-      el('p', { text: 'Todavía no hay sorteo. Cuando todos se dignen a entrar, se sortea y aquí ves a quién le toca tu regalo.' }));
+      el('p', { text: 'Todavía no hay sorteo. Cuando todos se animen a entrar, se sortea y aquí ves a quién le toca tu regalo.' }));
     const g = el('div', { class: 'box', 'aria-hidden': 'true' }); g.innerHTML = BOX;
     box.prepend(g);
     return;
@@ -366,7 +366,7 @@ function renderSecret() {
   if (!so.amigo) {
     box.replaceChildren(
       el('h2', { text: 'Llegaste tarde, como siempre' }),
-      el('p', { text: 'El sorteo ya se hizo sin ti. Avísale al organizador pa\' que lo rehaga contigo.' }));
+      el('p', { text: 'El sorteo ya se hizo sin ti. Avísale al organizador para que lo rehaga contigo.' }));
     return;
   }
   const btn = el('button', { type: 'button', class: 'box', 'aria-label': 'Abrir el regalo para ver a quién le regalas' });
@@ -376,8 +376,8 @@ function renderSecret() {
     el('p', { class: 'who', text: so.amigo.nombre }),
     so.amigo.deseos.length
       ? el('ul', {}, ...so.amigo.deseos.map(d => el('li', { text: d })))
-      : el('p', { text: 'No ha puesto su lista todavía. Pregúntale piola o vuelve a mirar luego.' }));
-  const hint = el('p', { text: 'Toca el regalo pa\' ver a quién le regalas. Fíjate que nadie esté chismoseando tu pantalla.' });
+      : el('p', { text: 'No ha puesto su lista todavía. Pregúntale con disimulo o vuelve a mirar luego.' }));
+  const hint = el('p', { text: 'Toca el regalo para ver a quién le regalas. Fíjate que nadie esté mirando tu pantalla.' });
   btn.addEventListener('click', () => {
     const open = !btn.classList.contains('open');
     btn.classList.toggle('open', open);
@@ -395,7 +395,7 @@ function renderInter() {
   $('montoFinal').replaceChildren(
     el('p', { text: 'Monto acordado' }),
     el('span', { class: 'big', text: mf ? `S/ ${mf}` : 'Por definir' }),
-    el('p', { text: mf ? 'Un toque más o menos, pero no te pases de misio.' : 'Se anuncia cuando todos hayan propuesto. O sea, quién sabe cuándo.' }));
+    el('p', { text: mf ? 'Puede ser un poco más o menos. Un poco.' : 'Se anuncia cuando todos hayan propuesto. O sea, quién sabe cuándo.' }));
   if (document.activeElement !== $('monto')) $('monto').value = draft.monto ?? '';
   document.querySelectorAll('.wish').forEach((w, i) => { if (document.activeElement !== w) w.value = draft.deseos[i] || ''; });
 
@@ -473,7 +473,7 @@ function renderAdmin() {
       el('h3', { text: 'Sorteo de amigo secreto' }),
       el('p', { class: 'muted', text: so
         ? `Lo hiciste el ${new Date(so.fecha).toLocaleDateString('es-PE', { dateStyle: 'long' })}. Ni tú puedes ver las parejas: es secreto para todos.`
-        : n < 3 ? 'Se necesitan al menos 3 patas inscritas para sortear.' : `Hay ${n} inscritos. Cuando estén todos (si es que algún día), haz el sorteo.` }),
+        : n < 3 ? 'Se necesitan al menos 3 personas inscritas para sortear.' : `Hay ${n} inscritos. Cuando estén todos (si es que algún día), haz el sorteo.` }),
       S.fueraDelSorteo.length
         ? el('p', { class: 'warn', text: `Se unieron después del sorteo: ${S.fueraDelSorteo.join(', ')}. Rehaz el sorteo para incluirlos.` })
         : null,
@@ -483,7 +483,7 @@ function renderAdmin() {
 /* ---------------- Guardar, salir, borrar ---------------- */
 $('save').addEventListener('click', async () => {
   if (!draft.nombre.trim()) {
-    toast('Pon tu nombre antes de guardar, pe.', true);
+    toast('Pon tu nombre antes de guardar.', true);
     switchTab('horario'); $('nombre').focus(); return;
   }
   const btn = $('save');
@@ -508,7 +508,7 @@ $('logout').addEventListener('click', async () => {
   dirty = false; location.reload();
 });
 
-confirmable($('borrar'), 'Borrar mis datos', 'Toca otra vez si de verdad te corres', async () => {
+confirmable($('borrar'), 'Borrar mis datos', 'Toca otra vez para confirmar', async () => {
   try { await api({ action: 'delete' }); dirty = false; location.reload(); }
   catch (e) { toast(e.message, true); }
 });
