@@ -1,0 +1,7 @@
+{
+  "name": "horarios-grupo",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test.mjs" },
+  "dependencies": { "@vercel/blob": "^2.9.0", "jose": "^6.0.0" }
+}
