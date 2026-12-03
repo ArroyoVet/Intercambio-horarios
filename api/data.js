@@ -4,7 +4,7 @@ import { ADMIN, clean, userId, newToken, tokenHash, TOKEN_RE, sortear, limpiarDa
 
 const JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 // El Client ID de Google es público por diseño.
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || 'PENDIENTE';
+const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '103384238838-sgl3harp69sc139oo98c6qb48bdesvgl.apps.googleusercontent.com';
 const DAYS = 30;
 const OPTS = { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true };
 
